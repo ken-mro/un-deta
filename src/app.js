@@ -105,7 +105,7 @@ function openDayDialog(date, view) {
 const heatmap = createHeatmapView($('history'));
 // 広い画面の右側: カレンダー／これまでの記録の切り替え。表示されたヒートマップは見やすい位置へスクロール
 createWidgetSwitch($('widgets'), (name) => {
-  if (name === 'history') heatmap.scrollToLatest();
+  if (name === 'history') heatmap.scrollIntoPlace();
 });
 // カレンダーの各マスに出すアイコンは、ホーム画面のキャラクターと同じ絵を使う
 const calendarIcons = {
@@ -231,7 +231,7 @@ function setupInstallBanner() {
 
 setupInstallBanner();
 render();
-heatmap.scrollToLatest();
+heatmap.scrollIntoPlace();
 requestPersist();
 
 // オフライン動作のための service worker（相対パスなのでサブパス配信でも動く）

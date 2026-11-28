@@ -10,7 +10,7 @@ const yearOf = (key) => Number(key.slice(0, 4));
 /**
  * @param {object} records 記録
  * @param {string} todayKey 今日
- * @param {number} [year] 西暦の年（省くと今年）。今年は今日まで（未来は含めない）
+ * @param {number | null} [year] 西暦の年（省く・null なら今年）。今年は今日まで（未来は含めない）
  * @returns {{ year: number, weeks: Array<Array<{date: string, status: number} | null>>, monthLabels: Array<string|null>,
  *   start: string, end: string, doneCount: number, littleCount: number }}
  */

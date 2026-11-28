@@ -18,10 +18,10 @@ function el(tag, attrs = {}, text) {
   return node;
 }
 
-/** @param {HTMLElement} section 「これまでの記録」の節（期間の切り替えと、横にスクロールする描画先を含む） */
+/** @param {HTMLElement} section 「これまでの記録」の節（年の切り替えと、横にスクロールする描画先を含む） */
 export function createHeatmapView(section) {
   const root = section.querySelector('.heatmap-scroll');
-  const title = section.querySelector('[data-testid="heatmap-period"]');
+  const title = section.querySelector('[data-testid="heatmap-year"]');
   const summary = section.querySelector('[data-testid="heatmap-summary"]');
   const prev = section.querySelector('[data-heatmap-nav="prev"]');
   const next = section.querySelector('[data-heatmap-nav="next"]');
@@ -33,13 +33,13 @@ export function createHeatmapView(section) {
     if (to === null) return;
     selected = to;
     render(last.records, last.todayKey);
-    scrollToLatest();
+    scrollIntoPlace();
   }
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
 
   /** 今年は最新の週（右端）、過去の年は1月（左端）が見える位置へ */
-  function scrollToLatest() {
+  function scrollIntoPlace() {
     const pastYear = last && `${last.year}-12-31` < last.todayKey;
     root.scrollLeft = pastYear ? 0 : root.scrollWidth;
   }
@@ -53,7 +53,7 @@ export function createHeatmapView(section) {
   function render(records, todayKey) {
     const years = heatmapYears(records, todayKey);
     if (!years.includes(selected)) selected = null;
-    const { year, weeks, monthLabels, doneCount, littleCount } = buildHeatmap(records, todayKey, selected ?? undefined);
+    const { year, weeks, monthLabels, doneCount, littleCount } = buildHeatmap(records, todayKey, selected);
     last = { records, todayKey, year };
     const counts = `${doneCount}日${littleCount ? `（ちょっと ${littleCount}日）` : ''}`;
     const label = `${year}年に「出た」日: ${counts}`;
@@ -86,5 +86,5 @@ export function createHeatmapView(section) {
     root.replaceChildren(grid);
   }
 
-  return { render, scrollToLatest };
+  return { render, scrollIntoPlace };
 }

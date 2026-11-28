@@ -309,3 +309,4 @@
 ### ヒートマップの「直近1年」をなくし、年ごとだけに
 - やったこと: ユーザーの指示（「ややこしいので直近1年はなし」）で、ヒートマップは年ごと（1月〜12月）だけにした。最初は今年（1月1日〜今日）、‹ で一番古い記録の年までさかのぼる。lib は `buildHeatmap(records, today, year?)`・`heatmapYears`・`stepYear` に整理し、`RECENT`・`HEATMAP_DAYS`・`periodLabel` を削除。
 - 判断: SPEC.md の「直近1年分」と食い違うが、ユーザーの直接の指示なので実装を優先し、SPEC の更新は HUMAN_TODO に記載。直近1年を前提にしたテスト（365マス・「直近1年で…」の読み上げ）は、今年の表示（今日=2024-03-10 なら 70マス・「2024年に…」）に書き換えた。offline.spec は時計を固定していないので、実際の今日から今年の日数を計算して確認。sw.js VERSION 22。verify PASS（unit 167 / E2E 304）。
+- 整理: 年の表示の目印を data-testid="heatmap-year" に、スクロール位置合わせを `scrollIntoPlace()` に改名、不要な `?? undefined` を削除。sw.js VERSION 23。verify PASS。
