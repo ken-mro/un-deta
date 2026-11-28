@@ -1,4 +1,4 @@
-// ヒートマップ（直近1年）: 見るだけの表示。マスが小さいので押しても反応しない（修正はカレンダーから）
+// ヒートマップ（年ごと、最初は今年）: 見るだけの表示。マスが小さいので押しても反応しない（修正はカレンダーから）
 import { test, expect } from '@playwright/test';
 import { seed, fixToday, showHistory } from './helpers.js';
 
@@ -7,25 +7,25 @@ test.beforeEach(async ({ page }) => fixToday(page));
 const heatmap = (page) => page.getByRole('region', { name: 'これまでの記録' });
 const cell = (page, date) => page.locator(`[data-date="${date}"]`);
 
-test('直近1年分（365日）のマスがあり、状態が表示される', async ({ page }) => {
+test('今年（1月1日〜今日）のマスがあり、状態が表示される', async ({ page }) => {
   await seed(page, { records: { '2024-03-09': 1, '2024-03-08': 2, '2023-06-01': 1 } }); // 2 は旧データの「出てない」
   await page.goto('/');
   await showHistory(page);
   await expect(heatmap(page)).toBeVisible();
-  await expect(heatmap(page).locator('[data-date]')).toHaveCount(365);
+  await expect(heatmap(page).locator('[data-date]')).toHaveCount(31 + 29 + 10);
   await expect(cell(page, '2024-03-10')).toHaveAttribute('data-status', '0');
   await expect(cell(page, '2024-03-09')).toHaveAttribute('data-status', '1');
   await expect(cell(page, '2024-03-08')).toHaveAttribute('data-status', '0'); // 旧データの「出てない」は未記録として表示
-  await expect(cell(page, '2023-03-11')).toHaveCount(0);
+  await expect(cell(page, '2023-06-01')).toHaveCount(0); // 前の年は ‹ で切り替えて見る
   await expect(cell(page, '2024-03-11')).toHaveCount(0);
 });
 
-test('読み上げ用に、直近1年の「出た」日数をまとめて伝える', async ({ page }) => {
+test('読み上げ用に、その年の「出た」日数をまとめて伝える', async ({ page }) => {
   await seed(page, { records: { '2024-03-09': 1, '2023-06-01': 1, '2022-01-01': 1 } });
   await page.goto('/');
   await showHistory(page);
   const img = heatmap(page).getByRole('img');
-  await expect(img).toHaveAccessibleName('直近1年で「出た」日: 2日');
+  await expect(img).toHaveAccessibleName('2024年に「出た」日: 1日');
 });
 
 test('ホームで記録するとヒートマップにも反映される', async ({ page }) => {
@@ -33,7 +33,7 @@ test('ホームで記録するとヒートマップにも反映される', async
   await showHistory(page);
   await page.getByRole('button', { name: '出た', exact: true }).click();
   await expect(cell(page, '2024-03-10')).toHaveAttribute('data-status', '1');
-  await expect(heatmap(page).getByRole('img')).toHaveAccessibleName('直近1年で「出た」日: 1日');
+  await expect(heatmap(page).getByRole('img')).toHaveAccessibleName('2024年に「出た」日: 1日');
 });
 
 test('凡例は「出た」「ちょっと出た」「未記録」の3つ', async ({ page }) => {

@@ -305,3 +305,7 @@
 - やったこと: 最初は直近1年のまま、‹ › で今年・去年…（1月〜12月、今年は今日まで）に切り替え。さかのぼれるのは一番古い記録の年まで。期間の名前と「出た N日（ちょっと N日）」を表示し、読み上げにも反映。直近1年と今年は最新の週、過去の年は1月が見える位置へスクロール。ロジックは src/lib/heatmap.js（`buildHeatmap(records, today, period)`・`heatmapPeriods`・`stepPeriod`・`periodLabel`、日数の集計も lib へ移した）。
 - テスト: unit 7件追加、tests/e2e/heatmap-year.spec.js。既存の「ヒートマップのマスはボタンではない」は、‹ › が同じ節に入ったため範囲をマスの部分（#heatmap）に絞り、マスがボタン要素でないことを直接確認する形にした。a11y の「タップ領域 44px 以上」は、広い画面で切り替えにより隠れている欄を除いて測る（隠れた ‹ › は heatmap-year.spec で確認）。sw.js VERSION 21。verify PASS（unit 171 / E2E 304）。
 - 申し送り: SPEC.md には未反映（HUMAN_TODO に記載）。
+
+### ヒートマップの「直近1年」をなくし、年ごとだけに
+- やったこと: ユーザーの指示（「ややこしいので直近1年はなし」）で、ヒートマップは年ごと（1月〜12月）だけにした。最初は今年（1月1日〜今日）、‹ で一番古い記録の年までさかのぼる。lib は `buildHeatmap(records, today, year?)`・`heatmapYears`・`stepYear` に整理し、`RECENT`・`HEATMAP_DAYS`・`periodLabel` を削除。
+- 判断: SPEC.md の「直近1年分」と食い違うが、ユーザーの直接の指示なので実装を優先し、SPEC の更新は HUMAN_TODO に記載。直近1年を前提にしたテスト（365マス・「直近1年で…」の読み上げ）は、今年の表示（今日=2024-03-10 なら 70マス・「2024年に…」）に書き換えた。offline.spec は時計を固定していないので、実際の今日から今年の日数を計算して確認。sw.js VERSION 22。verify PASS（unit 167 / E2E 304）。

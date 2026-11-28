@@ -17,7 +17,10 @@ test('一度開いたあとはオフラインでも起動・記録でき、リ�
   await expect(page.getByTestId('today-status')).toHaveText('今日は「出た」');
   await page.reload();
   await expect(page.getByTestId('today-status')).toHaveText('今日は「出た」');
-  await expect(page.locator('[data-date]')).toHaveCount(365);
+  // ヒートマップは今年の1月1日〜今日（時計を固定していないので、実際の今日から日数を出す）
+  const now = new Date();
+  const daysThisYear = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000) + 1;
+  await expect(page.locator('[data-date]')).toHaveCount(daysThisYear);
 });
 
 test('オフラインでも利用規約・プライバシーポリシーを開ける', async ({ page, context }) => {

@@ -90,7 +90,7 @@ test.describe('カレンダー・ヒートマップ・修正ダイアログ', ()
     const bg = (date) => page.locator(`[data-date="${date}"]`).evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(await bg('2024-03-02')).not.toBe(await bg('2024-03-01'));
     expect(await bg('2024-03-02')).not.toBe(await bg('2024-03-03'));
-    await expect(heatmap(page).getByRole('img')).toHaveAccessibleName('直近1年で「出た」日: 1日（ちょっと 1日）');
+    await expect(heatmap(page).getByRole('img')).toHaveAccessibleName('2024年に「出た」日: 1日（ちょっと 1日）');
     await expect(page.getByRole('list', { name: '凡例' }).getByRole('listitem')).toHaveText(['出た', 'ちょっと出た', '未記録']);
   });
 });

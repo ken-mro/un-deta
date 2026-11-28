@@ -1,7 +1,7 @@
-// ヒートマップの描画。最初は直近1年、‹ › で過去の年（1月〜12月）に切り替える。
+// ヒートマップの描画。年ごと（1月〜12月）に表示し、最初は今年。‹ › で過去の年に切り替える。
 // 見るだけの表示で、押しても反応しない（修正は月のカレンダーから）。
 import { parseDateKey } from '../lib/date.js';
-import { RECENT, buildHeatmap, heatmapPeriods, periodLabel, stepPeriod } from '../lib/heatmap.js';
+import { buildHeatmap, heatmapYears, stepYear } from '../lib/heatmap.js';
 import { STATUS_LABEL } from '../lib/records.js';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
@@ -25,42 +25,42 @@ export function createHeatmapView(section) {
   const summary = section.querySelector('[data-testid="heatmap-summary"]');
   const prev = section.querySelector('[data-heatmap-nav="prev"]');
   const next = section.querySelector('[data-heatmap-nav="next"]');
-  let period = RECENT;
-  let last = null; // 直近に描画した { records, todayKey }
+  let selected = null; // 表示中の年（null は今年。日付が年をまたいでも今年に追従する）
+  let last = null; // 直近に描画した { records, todayKey, year }
 
   function go(delta) {
-    const to = stepPeriod(heatmapPeriods(last.records, last.todayKey), period, delta);
+    const to = stepYear(heatmapYears(last.records, last.todayKey), last.year, delta);
     if (to === null) return;
-    period = to;
+    selected = to;
     render(last.records, last.todayKey);
     scrollToLatest();
   }
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
 
-  /** 直近1年と今年は最新の週（右端）、過去の年は1月（左端）が見える位置へ */
+  /** 今年は最新の週（右端）、過去の年は1月（左端）が見える位置へ */
   function scrollToLatest() {
-    const pastYear = period !== RECENT && last && `${period}-12-31` < last.todayKey;
+    const pastYear = last && `${last.year}-12-31` < last.todayKey;
     root.scrollLeft = pastYear ? 0 : root.scrollWidth;
   }
 
-  function setNav(periods, button, delta) {
-    const to = stepPeriod(periods, period, delta);
+  function setNav(years, year, button, delta) {
+    const to = stepYear(years, year, delta);
     button.disabled = to === null;
-    button.setAttribute('aria-label', to === null ? (delta < 0 ? '前の年' : '次の年') : `${periodLabel(to)}を表示`);
+    button.setAttribute('aria-label', to === null ? (delta < 0 ? '前の年' : '次の年') : `${to}年を表示`);
   }
 
   function render(records, todayKey) {
-    last = { records, todayKey };
-    const periods = heatmapPeriods(records, todayKey);
-    if (!periods.includes(period)) period = RECENT;
-    const { weeks, monthLabels, doneCount, littleCount } = buildHeatmap(records, todayKey, period);
+    const years = heatmapYears(records, todayKey);
+    if (!years.includes(selected)) selected = null;
+    const { year, weeks, monthLabels, doneCount, littleCount } = buildHeatmap(records, todayKey, selected ?? undefined);
+    last = { records, todayKey, year };
     const counts = `${doneCount}日${littleCount ? `（ちょっと ${littleCount}日）` : ''}`;
-    const label = period === RECENT ? `直近1年で「出た」日: ${counts}` : `${period}年に「出た」日: ${counts}`;
-    title.textContent = periodLabel(period);
+    const label = `${year}年に「出た」日: ${counts}`;
+    title.textContent = `${year}年`;
     summary.textContent = `出た ${counts}`;
-    setNav(periods, prev, -1);
-    setNav(periods, next, 1);
+    setNav(years, year, prev, -1);
+    setNav(years, year, next, 1);
 
     // マスを1つずつ読み上げず、まとめて伝える（role="img" の子は読み上げ対象外になる）
     const grid = el('div', { class: 'heatmap-grid', role: 'img', 'aria-label': label });

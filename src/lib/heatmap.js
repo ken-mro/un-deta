@@ -1,34 +1,24 @@
-// ヒートマップのレイアウト（純粋関数）。週ごとの列（日曜始まり）に、直近1年または指定した年（1月〜12月）を並べる。
+// ヒートマップのレイアウト（純粋関数）。週ごとの列（日曜始まり）に、1年分（1月〜12月）を並べる。
 import { addDays, diffDays, isValidDateKey } from './date.js';
 import { STATUS, getStatus, isRecorded } from './records.js';
-
-export const HEATMAP_DAYS = 365;
-
-/** 期間「直近1年」（年の表示は西暦の数値で表す） */
-export const RECENT = 'recent';
 
 /** 0=日曜 … 6=土曜（1970-01-01 は木曜） */
 export const dayOfWeek = (key) => (((diffDays('1970-01-01', key) + 4) % 7) + 7) % 7;
 
 const yearOf = (key) => Number(key.slice(0, 4));
 
-/** 期間の最初と最後の日（今年は今日まで。未来は含めない） */
-function periodRange(todayKey, period) {
-  if (period === RECENT) return { start: addDays(todayKey, -(HEATMAP_DAYS - 1)), end: todayKey };
-  const yearEnd = `${period}-12-31`;
-  return { start: `${period}-01-01`, end: yearEnd < todayKey ? yearEnd : todayKey };
-}
-
 /**
  * @param {object} records 記録
  * @param {string} todayKey 今日
- * @param {typeof RECENT | number} [period] 直近1年、または西暦の年
- * @returns {{ weeks: Array<Array<{date: string, status: number} | null>>, monthLabels: Array<string|null>,
+ * @param {number} [year] 西暦の年（省くと今年）。今年は今日まで（未来は含めない）
+ * @returns {{ year: number, weeks: Array<Array<{date: string, status: number} | null>>, monthLabels: Array<string|null>,
  *   start: string, end: string, doneCount: number, littleCount: number }}
  */
-export function buildHeatmap(records, todayKey, period = RECENT) {
+export function buildHeatmap(records, todayKey, year) {
   if (!isValidDateKey(todayKey)) throw new RangeError(`不正な日付キーです: ${String(todayKey)}`);
-  const { start, end } = periodRange(todayKey, period);
+  year ??= yearOf(todayKey);
+  const start = `${year}-01-01`;
+  const end = `${year}-12-31` < todayKey ? `${year}-12-31` : todayKey;
   const gridStart = addDays(start, -dayOfWeek(start));
   const weeks = [];
   const monthLabels = [];
@@ -55,25 +45,22 @@ export function buildHeatmap(records, todayKey, period = RECENT) {
     monthLabels.push(label);
     if (addDays(gridStart, w * 7 + 6) >= end) break;
   }
-  return { weeks, monthLabels, start, end, doneCount, littleCount };
+  return { year, weeks, monthLabels, start, end, doneCount, littleCount };
 }
 
-/** 選べる期間（古い順）: いちばん古い記録の年〜今年、最後に直近1年 */
-export function heatmapPeriods(records, todayKey) {
+/** 選べる年（古い順）: いちばん古い記録の年〜今年 */
+export function heatmapYears(records, todayKey) {
   const thisYear = yearOf(todayKey);
   let first = thisYear;
   for (const [date, status] of Object.entries(records)) {
     if (isRecorded(status) && yearOf(date) < first) first = yearOf(date);
   }
-  const years = Array.from({ length: thisYear - first + 1 }, (_, i) => first + i);
-  return [...years, RECENT];
+  return Array.from({ length: thisYear - first + 1 }, (_, i) => first + i);
 }
 
-/** 前後の期間。端なら null。今の期間が選べなくなっていたら直近1年 */
-export function stepPeriod(periods, current, delta) {
-  const i = periods.indexOf(current);
-  if (i === -1) return RECENT;
-  return periods[i + delta] ?? null;
+/** 前後の年。端なら null。今の年が選べなくなっていたら（記録を消したなど）今年 */
+export function stepYear(years, current, delta) {
+  const i = years.indexOf(current);
+  if (i === -1) return years.at(-1);
+  return years[i + delta] ?? null;
 }
-
-export const periodLabel = (period) => (period === RECENT ? '直近1年' : `${period}年`);
