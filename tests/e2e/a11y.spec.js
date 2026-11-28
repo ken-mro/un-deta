@@ -111,7 +111,10 @@ test('主要な操作部品のタップ領域は 44px 以上', async ({ page }) 
   await page.getByRole('button', { name: '出た', exact: true }).click();
   const selectors = ['.cal-day:not(:disabled)', '.calendar-nav-btn', '#btn-done', '#btn-little', '#btn-clear-today', '#btn-copy', '#btn-import', '.app-footer a', '.install-guide summary', '.qr-details summary', '.device-change summary'];
   for (const sel of selectors) {
-    const boxes = await page.locator(sel).evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]));
+    // 画面に出ている部品だけ測る（広い画面では右側の切り替えで隠れている欄がある）
+    const boxes = await page
+      .locator(sel)
+      .evaluateAll((els) => els.filter((el) => el.getClientRects().length > 0).map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]));
     expect(boxes.length, sel).toBeGreaterThan(0);
     for (const [w, h] of boxes) {
       expect(h, `${sel} の高さ`).toBeGreaterThanOrEqual(44);

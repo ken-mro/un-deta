@@ -300,3 +300,8 @@
 - テスト: tests/e2e/two-pane.spec.js（Fold 縦横・閉じた状態・スマホ縦横・Duo は Chromium で画面の継ぎ目をエミュレーション）。パソコン幅で走るヒートマップのテストは `showHistory()` で切り替えてから確認。sw.js VERSION 20。verify PASS（unit 164 / E2E 294）。
 - 申し送り: SPEC.md には未反映（HUMAN_TODO に記載）。実機の Fold / Duo での確認は未実施。
 - 整理: テストの切り替えボタンの指定を helpers.js の `widgetSwitch()` にまとめた。verify PASS。
+
+### これまでの記録（ヒートマップ）の年の切り替え
+- やったこと: 最初は直近1年のまま、‹ › で今年・去年…（1月〜12月、今年は今日まで）に切り替え。さかのぼれるのは一番古い記録の年まで。期間の名前と「出た N日（ちょっと N日）」を表示し、読み上げにも反映。直近1年と今年は最新の週、過去の年は1月が見える位置へスクロール。ロジックは src/lib/heatmap.js（`buildHeatmap(records, today, period)`・`heatmapPeriods`・`stepPeriod`・`periodLabel`、日数の集計も lib へ移した）。
+- テスト: unit 7件追加、tests/e2e/heatmap-year.spec.js。既存の「ヒートマップのマスはボタンではない」は、‹ › が同じ節に入ったため範囲をマスの部分（#heatmap）に絞り、マスがボタン要素でないことを直接確認する形にした。a11y の「タップ領域 44px 以上」は、広い画面で切り替えにより隠れている欄を除いて測る（隠れた ‹ › は heatmap-year.spec で確認）。sw.js VERSION 21。verify PASS（unit 171 / E2E 304）。
+- 申し送り: SPEC.md には未反映（HUMAN_TODO に記載）。

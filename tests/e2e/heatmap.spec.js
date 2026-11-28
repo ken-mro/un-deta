@@ -47,7 +47,9 @@ test('マスは押しても反応しない（ボタンではなく、ダイア�
   await seed(page, { records: { '2024-03-01': 1 } });
   await page.goto('/');
   await showHistory(page);
-  await expect(heatmap(page).getByRole('button')).toHaveCount(0);
+  // マスの並ぶ部分にボタンはない（期間を切り替える ‹ › は別）
+  await expect(page.locator('#heatmap').getByRole('button')).toHaveCount(0);
+  expect(await cell(page, '2024-03-01').evaluate((el) => el.tagName)).not.toBe('BUTTON');
   await cell(page, '2024-03-01').click({ force: true });
   await cell(page, '2024-03-10').click({ force: true });
   await expect(page.getByRole('dialog')).toBeHidden();

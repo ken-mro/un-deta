@@ -149,6 +149,14 @@
 
       <section class="history" id="history" aria-labelledby="history-heading">
         <h2 id="history-heading">これまでの記録</h2>
+        <div class="calendar-nav heatmap-nav">
+          <button type="button" class="calendar-nav-btn" data-heatmap-nav="prev">‹</button>
+          <p class="calendar-heading-text" aria-live="polite">
+            <span class="calendar-title" data-testid="heatmap-period"></span>
+            <span class="calendar-summary" data-testid="heatmap-summary"></span>
+          </p>
+          <button type="button" class="calendar-nav-btn" data-heatmap-nav="next">›</button>
+        </div>
         <p class="hint">「出た」「ちょっと出た」日を色で表示します（見るだけです）。修正や取り消しは「カレンダー」から行えます。</p>
         <div class="heatmap-scroll" id="heatmap"></div>
         <ul class="legend" aria-label="凡例">
